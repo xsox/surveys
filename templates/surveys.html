@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Survey</title>
+</head>
+<body>
+    <h1>Опрос</h1>
+    <div id="question-container">
+        <p id="question-text">Загрузка вопроса...</p>
+        <ul id="choices-container"></ul>
+    </div>
+    <div id="message" style="color: green;"></div>
+    <p><a href="{% url 'index' %}">На главную</a></p>
+
+    <script>
+        (function() {
+            "use strict";
+
+            const userUuid = localStorage.getItem("user_uuid") || crypto.randomUUID();
+            localStorage.setItem("user_uuid", userUuid);
+
+            const surveyId = {{ survey_id }};
+            const apiUrl = `/pools/api/question/${surveyId}/next_question/?user_uuid=${userUuid}`;
+
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("question-text").textContent = data.text;
+
+                    const choicesContainer = document.getElementById("choices-container");
+                    choicesContainer.innerHTML = "";
+
+                    if (data.choices && data.choices.length > 0) {
+                        data.choices.forEach(choice => {
+                            const li = document.createElement("li");
+                            li.textContent = choice.text;
+                            choicesContainer.appendChild(li);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error("Ошибка при загрузке вопроса:", error);
+                    document.getElementById("question-text").textContent = "Ошибка при загрузке вопроса";
+                });
+        })();
+    </script>
+</body>
+</html>

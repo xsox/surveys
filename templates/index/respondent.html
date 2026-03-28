@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Опросы для прохождения</title>
+</head>
+<body>
+    <h1>Добро пожаловать!</h1>
+    <h2>Доступные опросы</h2>
+
+    {% if surveys %}
+        <ul>
+            {% for survey in surveys %}
+                <li>
+                    <a href="{% url 'survey_page' survey.id %}">{{ survey.title }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Пока нет доступных опросов.</p>
+    {% endif %}
+</body>
+<footer>
+    <p>Если вы автор, войдите пожалуйста</p>
+    <a href="{% url 'login_author' %}">Войти</a>
+</footer>
+</html>
